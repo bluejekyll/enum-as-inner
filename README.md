@@ -4,7 +4,7 @@ A deriving proc-macro for generating functions to automatically give access to t
 
 ## Basic unnamed field case
 
-The basic case is meant for single item enums, like:
+The basic case is meant for single item enums, where the inner item can be retrieved with the `as_*()`/`as_*_mut()`, `into_*()` or with the `*unchecked` functions:
 
 ```rust
 use enum_as_inner::EnumAsInner;
@@ -13,11 +13,7 @@ use enum_as_inner::EnumAsInner;
 enum OneEnum {
     One(u32),
 }
-```
 
-where the inner item can be retrieved with the `as_*()`/`as_*_mut()`, `into_*()` or with the `*unchecked` functions:
-
-```rust
 let one = OneEnum::One(1);
 
 assert_eq!(*one.as_one().unwrap(), 1);
@@ -25,14 +21,13 @@ assert_eq!(one.into_one().unwrap(), 1);
 
 let mut one = OneEnum::One(2);
 
-assert_eq!(*one.as_one().unwrap(), 1);
-assert_eq!(*one.as_one_mut().unwrap(), 1);
-assert_eq!(one.into_one().unwrap(), 1);
+assert_eq!(*one.as_one().unwrap(), 2);
+assert_eq!(*one.as_one_mut().unwrap(), 2);
 
 unsafe {
-    assert_eq!(*one.as_one_unchecked(), 1);
-    assert_eq!(*one.as_one_mut_unchecked(), 1);
-    assert_eq!(one.into_one_unchecked(), 1);
+    assert_eq!(*one.as_one_unchecked(), 2);
+    assert_eq!(*one.as_one_mut_unchecked(), 2);
+    assert_eq!(one.into_one_unchecked(), 2);
 }
 ```
 
@@ -57,7 +52,7 @@ let unit = UnitVariants::Two;
 assert!(unit.is_two());
 ```
 
-## Mutliple, unnamed field case
+## Multiple, unnamed field case
 
 This will return a tuple of the inner types:
 
@@ -70,23 +65,21 @@ enum ManyVariants {
     Two(u32, i32),
     Three(bool, u32, i64),
 }
-```
 
-And can be accessed like:
-
-```rust
 let mut many = ManyVariants::Three(true, 1, 2);
 
+assert!(many.is_three());
 assert_eq!(many.as_three().unwrap(), (&true, &1_u32, &2_i64));
 assert_eq!(many.as_three_mut().unwrap(), (&mut true, &mut 1_u32, &mut 2_i64));
 assert_eq!(many.into_three().unwrap(), (true, 1_u32, 2_i64));
+
+let mut many = ManyVariants::Three(true, 1, 2);
 
 unsafe {
     assert_eq!(many.as_three_unchecked(), (&true, &1_u32, &2_i64));
     assert_eq!(many.as_three_mut_unchecked(), (&mut true, &mut 1_u32, &mut 2_i64));
     assert_eq!(many.into_three_unchecked(), (true, 1_u32, 2_i64));
 }
-
 ```
 
 ## Multiple, named field case
@@ -98,26 +91,23 @@ use enum_as_inner::EnumAsInner;
 
 #[derive(Debug, EnumAsInner)]
 enum ManyVariants {
-    One{ one: u32 },
-    Two{ one: u32, two: i32 },
-    Three{ one: bool, two: u32, three: i64 },
+    One { one: u32 },
+    Two { one: u32, two: i32 },
+    Three { one: bool, two: u32, three: i64 },
 }
-```
 
-And can be accessed like:
+let mut many = ManyVariants::Three { one: true, two: 1, three: 2 };
 
-```rust
-let mut many = ManyVariants::Three{ one: true, two: 1, three: 2 };
-
+assert!(many.is_three());
 assert_eq!(many.as_three().unwrap(), (&true, &1_u32, &2_i64));
 assert_eq!(many.as_three_mut().unwrap(), (&mut true, &mut 1_u32, &mut 2_i64));
 assert_eq!(many.into_three().unwrap(), (true, 1_u32, 2_i64));
+
+let mut many = ManyVariants::Three { one: true, two: 1, three: 2 };
 
 unsafe {
     assert_eq!(many.as_three_unchecked(), (&true, &1_u32, &2_i64));
     assert_eq!(many.as_three_mut_unchecked(), (&mut true, &mut 1_u32, &mut 2_i64));
     assert_eq!(many.into_three_unchecked(), (true, 1_u32, 2_i64));
 }
-
-
 ```

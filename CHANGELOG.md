@@ -3,6 +3,18 @@
 All notable changes to this project will be documented in this file.
 This project adheres to [Semantic Versioning](http://semver.org/).
 
+## 1.0.0
+
+- Upgrade all dependencies, including `syn` to 3.0
+- Stabilize the crate: the API has proven stable in practice for some time
+
+## 0.7.0
+
+- Add `*_unchecked` accessor functions: `as_*_unchecked`, `as_*_mut_unchecked`, and `into_*_unchecked`
+- Fix `is_*` methods to avoid unused variable warnings on nightly
+- Move rustc and clippy lints into the `[lints]` section of `Cargo.toml`
+- Updated dependencies to latest compatible versions
+
 ## 0.6.1
 
 - Updated dependencies to latest compatible versions.
